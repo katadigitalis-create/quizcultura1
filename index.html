@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Test de ciudadanía 1</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(to bottom,
+        #aa151b 0%, #aa151b 25%,
+        #f1bf00 25%, #f1bf00 75%,
+        #aa151b 75%, #aa151b 100%);
+}
+
+#card {
+    background: rgba(255,255,255,0.97);
+    padding: 20px;
+    border-radius: 12px;
+    width: 92%;
+    max-width: 900px;
+}
+
+#timer {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+#question {
+    font-size: 18px;
+    white-space: pre-line;
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+.option {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    background: white;
+}
+
+.option:hover { background: #f0f0f0; }
+.correct { background: #b7f7b7 !important; color: green; font-weight: bold; }
+.wrong { background: #f7b7b7 !important; color: red; font-weight: bold; }
+
+button {
+    margin-top: 10px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#stats {
+    margin-top: 10px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="card">
+
+<div id="timer">Tiempo: 05:00</div>
+<div id="question"></div>
+<div id="options"></div>
+
+<button id="nextBtn" onclick="nextQuestion()">Siguiente</button>
+
+<div id="stats"></div>
+
+</div>
+
+<script>
+
+// ================= 50 PREGUNTAS COMPLETAS =================
+const questions = [
+{q:`1001 España es…`,options:["España es una monarquía parlamentaria.","España es una república federal.","España es una monarquía federal."],c:0},
+{q:`1002 La ley fundamental de España se llama…`,options:["La Constitución Española.","La Ley Básica del Estado.","El Ordenamiento Fundamental."],c:0},
+{q:`1003 Según la Constitución española, la soberanía nacional reside en…`,options:["El pueblo español.","El Gobierno del Estado.","El Congreso de los Diputados."],c:0},
+{q:`1004 El Instituto de las Mujeres es…`,options:["Un organismo público español.","Una institución europea.","Una organización privada."],c:0},
+{q:`1005 ¿Cuántas religiones oficiales hay en España?`,options:["Ninguna religión oficial.","Una religión oficial.","Dos religiones oficiales."],c:0},
+{q:`1006 El castellano o español es lengua oficial…`,options:["En todo el territorio de España.","Solo en algunas comunidades autónomas.","Solo en la península ibérica."],c:0},
+{q:`1007 Policía autonómica de Navarra…`,options:["La Policía Foral de Navarra.","La Guardia Civil.","El Cuerpo Nacional de Policía."],c:0},
+{q:`1008 Fuerza de seguridad en toda España…`,options:["El Cuerpo Nacional de Policía.","La Policía Foral de Navarra.","Los Mossos d’Esquadra."],c:0},
+{q:`1009 Poderes del Estado…`,options:["El poder judicial.","El poder informativo.","El poder económico."],c:0},
+{q:`1010 Bandera de España…`,options:["Se utiliza en todos los edificios públicos.","Solo en fiestas.","Solo en actos del Gobierno."],c:0},
+
+{q:`1011 Primer rey de España…`,options:["Carlos I.","Fernando VII.","Juan Carlos I."],c:0},
+{q:`1012 Sanidad…`,options:["Competencia de las comunidades autónomas.","Competencia del Estado exclusivamente.","Competencia de los ayuntamientos."],c:0},
+{q:`1013 Primer presidente en democracia…`,options:["Adolfo Suárez.","Mariano Rajoy.","José Luis Rodríguez Zapatero."],c:0},
+{q:`1014 Tribunal Constitucional…`,options:["Interpreta la Constitución.","Aprueba leyes.","Gobierna el país."],c:0},
+{q:`1015 El rey…`,options:["Modera las instituciones.","Gobierna directamente.","Redacta leyes."],c:0},
+
+{q:`1016 Cámara de representación territorial…`,options:["El Senado.","El Congreso.","El Tribunal Supremo."],c:0},
+{q:`1017 Ciudades autónomas…`,options:["Ceuta y Melilla.","Madrid y Barcelona.","Valencia y Sevilla."],c:0},
+{q:`1018 Constitución española…`,options:["Se aprobó en referéndum.","Se aprobó por decreto.","La aprobó el rey solo."],c:0},
+{q:`1019 Estatuto de Autonomía…`,options:["Es la norma básica de cada comunidad autónoma.","Es una ley estatal general.","Es un reglamento municipal."],c:0},
+{q:`1020 Cultura y deporte…`,options:["Son competencia del Estado o CCAA.","Solo del Gobierno central.","Solo de los ayuntamientos."],c:0},
+
+{q:`1021 Fuerzas Armadas…`,options:["Son dirigidas por el Gobierno.","Por los ayuntamientos.","Por el Senado."],c:0},
+{q:`1022 Baleares…`,options:["Tienen consejos insulares.","Tienen diputaciones provinciales.","No tienen administración propia."],c:0},
+{q:`1023 Ciudad más poblada…`,options:["Barcelona.","Sevilla.","Zaragoza."],c:0},
+{q:`1024 Cortes Generales…`,options:["Representan al pueblo español.","Representan al rey.","Representan a los ministros."],c:0},
+{q:`1025 Poder legislativo…`,options:["Congreso y Senado.","Gobierno.","Tribunal Constitucional."],c:0},
+
+{q:`1026 Decreto-ley…`,options:["Se usa en casos de urgencia.","Es una ley ordinaria.","Es una reforma constitucional."],c:0},
+{q:`1027 Comunidades autónomas…`,options:["Son 17.","Son 8.","Son 25."],c:0},
+{q:`1028 Bandera española…`,options:["Rojo y amarillo.","Blanco y rojo.","Azul y blanco."],c:0},
+{q:`1029 Sede del Gobierno…`,options:["Madrid.","Barcelona.","Sevilla."],c:0},
+{q:`1030 Unión Europea…`,options:["Tiene bandera azul con estrellas.","Tiene bandera roja.","No tiene bandera."],c:0},
+
+{q:`1031 Elecciones municipales…`,options:["Se eligen alcaldes y concejales.","Se eligen ministros.","Se elige el rey."],c:0},
+{q:`1032 Euskera…`,options:["Es lengua cooficial en el País Vasco.","Es lengua extranjera.","Es dialecto del castellano."],c:0},
+{q:`1033 Lengua oficial del Estado…`,options:["El castellano.","El catalán.","El gallego."],c:0},
+{q:`1034 Aranés…`,options:["Se habla en el Valle de Arán.","Se habla en Galicia.","Se habla en Madrid."],c:0},
+{q:`1035 Instituciones autonómicas…`,options:["Parlamento, gobierno y presidente.","Congreso, Senado y rey.","Ayuntamiento y diputación solo."],c:0},
+
+{q:`1036 Gallego…`,options:["Es lengua cooficial.","Es lengua extranjera.","No se habla oficialmente."],c:0},
+{q:`1037 Instituto Cervantes…`,options:["Difunde el español en el mundo.","Gestiona impuestos.","Dirige el ejército."],c:0},
+{q:`1038 Normalización lingüística…`,options:["Promueve el uso de lenguas cooficiales.","Prohíbe lenguas.","Solo regula el inglés."],c:0},
+{q:`1039 Presidente del Gobierno vive…`,options:["En La Moncloa.","En el Palacio Real.","En el Senado."],c:0},
+{q:`1040 Ejército del Aire…`,options:["Forma parte de las Fuerzas Armadas.","Es una policía autonómica.","Es un organismo civil."],c:0},
+
+{q:`1041 Gobierno…`,options:["Está formado por ministros.","Por concejales.","Por diputados locales."],c:0},
+{q:`1042 España es un Estado…`,options:["Social y democrático de derecho.","Confederado.","Monárquico absoluto."],c:0},
+{q:`1043 PP es…`,options:["Un partido político.","Una ley.","Un ministerio."],c:0},
+{q:`1044 Princesa de Asturias…`,options:["Es la heredera de la Corona.","Es una autoridad local.","Es una ministra."],c:0},
+{q:`1045 Democracia en España…`,options:["Se restableció en 1978.","En 1950.","En 2000."],c:0},
+
+{q:`1046 Constitución española…`,options:["Se aprobó en 1978.","En 1960.","En 1990."],c:0},
+{q:`1047 Bandera autonómica…`,options:["Cada comunidad tiene la suya.","No existen.","Solo hay una nacional."],c:0},
+{q:`1048 Defensor del Pueblo…`,options:["Protege derechos de los ciudadanos.","Dirige la policía.","Aprueba leyes."],c:0},
+{q:`1049 Iniciativa legislativa popular…`,options:["Requiere 500.000 firmas.","100.000 firmas.","1.000 firmas."],c:0},
+{q:`1050 España pertenece a…`,options:["La Unión Europea y la ONU.","Solo a la ONU.","A ninguna organización."],c:0}
+];
+
+// ================= LOGIC =================
+let queue=[],current,answered=false;
+let total=0,correct=0,incorrect=0;
+let timeLeft=300,timerActive=true;
+
+function playTadam(){
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+[300,400,500,600].forEach((f,i)=>{
+const o=ctx.createOscillator();
+const g=ctx.createGain();
+o.type="triangle";
+o.frequency.value=f;
+g.gain.setValueAtTime(0.001,ctx.currentTime+i*0.1);
+g.gain.exponentialRampToValueAtTime(0.3,ctx.currentTime+i*0.1+0.05);
+o.connect(g);g.connect(ctx.destination);
+o.start(ctx.currentTime+i*0.1);
+o.stop(ctx.currentTime+i*0.1+0.25);
+});
+}
+
+function playTrumpet(){
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const o=ctx.createOscillator();
+const g=ctx.createGain();
+o.type="sawtooth";
+o.frequency.setValueAtTime(180,ctx.currentTime);
+o.frequency.exponentialRampToValueAtTime(70,ctx.currentTime+0.5);
+g.gain.setValueAtTime(0.5,ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.5);
+o.connect(g);g.connect(ctx.destination);
+o.start();o.stop(ctx.currentTime+0.5);
+}
+
+function startTimer(){
+const i=setInterval(()=>{
+if(!timerActive)return;
+timeLeft--;
+let m=String(Math.floor(timeLeft/60)).padStart(2,"0");
+let s=String(timeLeft%60).padStart(2,"0");
+document.getElementById("timer").innerText=`Tiempo: ${m}:${s}`;
+if(timeLeft<=0){
+timerActive=false;
+clearInterval(i);
+document.getElementById("question").innerText="⏰ Tiempo acabado";
+document.getElementById("options").innerHTML="";
+document.getElementById("nextBtn").disabled=true;
+}
+},1000);
+}
+
+function shuffle(a){return a.sort(()=>Math.random()-0.5);}
+function resetQueue(){queue=shuffle([...questions]);}
+
+function loadQuestion(){
+if(queue.length===0)resetQueue();
+current=queue.pop();
+answered=false;
+
+document.getElementById("question").innerText=current.q;
+const opt=document.getElementById("options");
+opt.innerHTML="";
+
+current.options.forEach((t,i)=>{
+const d=document.createElement("div");
+d.className="option";
+d.innerText=t;
+d.onclick=()=>select(i,d);
+opt.appendChild(d);
+});
+
+document.getElementById("nextBtn").disabled=true;
+}
+
+function select(i,div){
+if(answered||!timerActive)return;
+answered=true;
+total++;
+
+document.querySelectorAll(".option").forEach(o=>o.style.pointerEvents="none");
+
+document.querySelectorAll(".option").forEach((o,idx)=>{
+if(idx===current.c)o.classList.add("correct");
+});
+
+if(i===current.c){correct++;playTadam();}
+else{incorrect++;div.classList.add("wrong");playTrumpet();}
+
+document.getElementById("stats").innerText=
+`Preguntas: ${total} | Correctas: ${correct} | Incorrectas: ${incorrect}`;
+
+document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+if(!answered)return;
+loadQuestion();
+}
+
+resetQueue();
+loadQuestion();
+startTimer();
+</script>
+
+</body>
+</html>
